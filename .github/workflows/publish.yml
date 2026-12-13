@@ -1,0 +1,26 @@
+name: Publish Aclibo Desktop
+run-name: ${{ github.event.client_payload.mode }} ${{ github.event.client_payload.tag }}
+
+on:
+  repository_dispatch:
+    types: [desktop-release]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: desktop-${{ github.event.client_payload.tag }}
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Verify files and create the release as github-actions[bot]
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 .github/publish.py
